@@ -1,0 +1,2 @@
+psycopg[binary,pool]>=3.2.6,<4
+prometheus-client>=0.22,<1

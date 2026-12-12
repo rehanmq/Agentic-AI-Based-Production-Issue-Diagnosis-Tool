@@ -1,0 +1,80 @@
+name: signalroom
+x-db: &database postgresql://analyst:${ANALYST_PASSWORD:?Run python3 configure.py}@db:5432/signalroom
+x-checkout: &checkout postgresql://checkout:${TARGET_PASSWORD:?Run python3 configure.py}@db:5432/signalroom
+x-token: &token ${INTERNAL_TOKEN:?Run python3 configure.py}
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
+    environment:
+      POSTGRES_USER: investigator
+      POSTGRES_DB: signalroom
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U investigator -d signalroom"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  init:
+    build: &backend
+      context: .
+      dockerfile: deploy/gcp/agent.Dockerfile
+    command: ["python", "-m", "agent.bootstrap"]
+    environment:
+      DATABASE_URL: postgresql://investigator:${POSTGRES_PASSWORD:?Run python3 configure.py}@db:5432/signalroom
+      ANALYST_URL: *database
+      CHECKOUT_URL: *checkout
+      INTERNAL_TOKEN: *token
+    depends_on:
+      db: {condition: service_healthy}
+  target:
+    build:
+      context: .
+      dockerfile: deploy/gcp/target.Dockerfile
+    environment:
+      DATABASE_URL: *checkout
+      INTERNAL_TOKEN: *token
+      ENABLE_CHAOS: "true"
+    depends_on:
+      init: {condition: service_completed_successfully}
+    healthcheck: &health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz',timeout=3)"]
+      interval: 4s
+      retries: 25
+      timeout: 5s
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+  agent:
+    build: *backend
+    environment:
+      DATABASE_URL: *database
+      INTERNAL_TOKEN: *token
+      ENABLE_CHAOS: "true"
+      PROMETHEUS_URL: ${PROMETHEUS_URL:-http://prometheus:9090}
+      LLM_PROVIDER: ${LLM_PROVIDER:-offline}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      GCP_PROJECT: ${GCP_PROJECT:-}
+      GCP_LOCATION: ${GCP_LOCATION:-us-central1}
+    depends_on:
+      target: {condition: service_healthy}
+      prometheus: {condition: service_started}
+    healthcheck: *health
+  ui:
+    build:
+      context: .
+      dockerfile: deploy/gcp/ui.Dockerfile
+    environment:
+      INTERNAL_TOKEN: *token
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      agent: {condition: service_healthy}
+    healthcheck: *health
+volumes:
+  database:

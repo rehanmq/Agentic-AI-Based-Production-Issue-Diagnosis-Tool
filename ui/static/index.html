@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signalroom · Incident diagnosis</title>
+<link rel="stylesheet" href="/static/app.css"><script src="/static/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar"><strong><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#beefcc"/><path d="M5 17h5l3-9 5 16 3-10 2 3h4" stroke="#133d35" stroke-width="2.5" stroke-linejoin="round" fill="none"/></svg>Signalroom</strong><span id="mode">Connecting…</span></div></header>
+<main class="wrap">
+<div class="heading"><div><small>CHECKOUT / INCIDENT LAB</small><h1>Production diagnosis</h1></div>
+<select id="history" aria-label="Recent incidents"><option value="">New investigation</option></select></div>
+<section class="controls">
+<div><label for="scenario">Simulated failure</label><select id="scenario"><option value="pool">Database connection exhaustion</option><option value="timeout">Cascading API latency</option><option value="config">Deployment misconfiguration</option></select></div>
+<div><label for="alert">Alert received by the agent</label><input id="alert" value="Checkout requests are failing" maxlength="300" required></div>
+<button class="primary" id="run">▶ &nbsp; Run investigation</button>
+</section>
+<p id="error" role="alert"></p>
+<div class="summary"><div><span id="status">Ready</span> <code id="key">No active incident</code></div><div id="stats">Live telemetry · UTC</div></div>
+<div class="columns">
+<aside><h2>Execution log</h2><ol id="journal"><li>Waiting for an alert</li></ol></aside>
+<div class="right">
+<section id="result" hidden></section>
+<section class="signals"><nav><button id="timeline" aria-pressed="true">Timeline</button><button id="evidence" aria-pressed="false">Evidence</button><select id="filter" aria-label="Evidence type" hidden></select></nav>
+<div id="facts"><div class="empty"><svg viewBox="0 0 210 60" width="210" height="60" aria-hidden="true"><path d="M0 31h57l10-9 10 18 11-35 15 50 13-39 11 24 9-9h74" fill="none" stroke="currentColor" stroke-width="2"/></svg><h2>Waiting for checkout traffic</h2><p>Choose a failure and start an investigation to see the events behind it.</p></div></div></section>
+</div>
+</div>
+<footer>Signalroom &nbsp; / &nbsp; Read-only diagnostics &nbsp; · &nbsp; Approval releases a written plan only</footer>
+</main>
+</body></html>

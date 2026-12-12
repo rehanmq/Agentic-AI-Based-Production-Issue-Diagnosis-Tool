@@ -1,0 +1,6 @@
+psycopg[binary,pool]>=3.2.6,<4
+langgraph>=1.0.5,<2
+langgraph-checkpoint-postgres>=3.0.3,<4
+langchain-core>=1.2,<2
+fastembed>=0.7,<1
+pytest>=8.4,<10
