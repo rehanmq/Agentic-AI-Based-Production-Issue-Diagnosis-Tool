@@ -123,6 +123,8 @@ The GitHub Actions workflow builds the stack from a clean checkout and runs the 
 - **State and privacy.** The services keep no authoritative incident state in memory. Process counters and connection pools are disposable. Logs are emitted as structured JSON and copied into a scoped SQL table. Content hashes detect changed payloads within a run. They are not signed audit records.
 - **Scope.** This is an isolated checkout lab. A real incident platform also needs alert ingestion, tenant and service isolation, operator identity, retention and redaction rules, calibrated evaluations and runbook-specific approval policies. Replace the scoped SQL log reader with a production log provider and extend the policy with reviewed proof rules for each supported failure.
 
+[Project PDF](docs/Rehan_Agentic_AI_Incident_Diagnosis%20%281%29.pdf)
+
 ## Interview walkthrough
 
 **Opening, about 30 seconds**
